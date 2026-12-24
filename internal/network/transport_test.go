@@ -25,6 +25,11 @@ type endpoint struct {
 
 func fixture(t *testing.T) endpoint {
 	t.Helper()
+	return bindFixture(t, "tcp4", "127.0.0.1:0", "/ip4/127.0.0.1")
+}
+
+func bindFixture(t *testing.T, family, address, prefix string) endpoint {
+	t.Helper()
 	pub, key, err := crypto.GenerateKey()
 	if err != nil {
 		t.Fatal(err)
@@ -36,7 +41,7 @@ func fixture(t *testing.T) endpoint {
 	if decoded, err := PublicID(hex.EncodeToString(pub)); err != nil || decoded != id {
 		t.Fatalf("公開鍵から求めたピア ID が一致しません %v", err)
 	}
-	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	listener, err := net.Listen(family, address)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +49,22 @@ func fixture(t *testing.T) endpoint {
 	if err := listener.Close(); err != nil {
 		t.Fatal(err)
 	}
-	return endpoint{key, id, "/ip4/127.0.0.1/tcp/" + strconv.Itoa(port)}
+	return endpoint{key, id, prefix + "/tcp/" + strconv.Itoa(port)}
+}
+
+func TestIPv6(t *testing.T) {
+	a := bindFixture(t, "tcp6", "[::1]:0", "/ip6/::1")
+	b := bindFixture(t, "tcp6", "[::1]:0", "/ip6/::1")
+	c := bindFixture(t, "tcp6", "[::1]:0", "/ip6/::1")
+	hash := crypto.Hash("genesis")
+	echo := func(_ string, data []byte) ([]byte, error) { return data, nil }
+	client := a.start(t, hash, echo, b.seed(), c.seed())
+	b.start(t, hash, echo, a.seed(), c.seed())
+	awaitPeer(t, client, b.id, true)
+	data, err := client.Call(context.Background(), b.id, []byte("IPv6"))
+	if err != nil || string(data) != "IPv6" {
+		t.Fatalf("IPv6 通信に失敗しました %v", err)
+	}
 }
 
 func (e endpoint) seed() string { return e.listen + "/p2p/" + e.id }

@@ -1,4 +1,4 @@
-// ローカル3ノード用の初期化と起動を行う。
+// ノードの初期化、起動、ウォレット操作を行う。
 package main
 
 import (
@@ -7,16 +7,21 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
+	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/yabuki-shodai/yabuki-chain/internal/localnet"
 	"github.com/yabuki-shodai/yabuki-chain/internal/network"
 	"github.com/yabuki-shodai/yabuki-chain/internal/node"
+	"github.com/yabuki-shodai/yabuki-chain/internal/rpc"
 	"github.com/yabuki-shodai/yabuki-chain/internal/storage"
 	"github.com/yabuki-shodai/yabuki-chain/internal/transaction"
 )
@@ -24,7 +29,11 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx, "/data", os.Args[1:]); err != nil {
+	root := os.Getenv("YABUKI_DATA_DIR")
+	if root == "" {
+		root = "/data"
+	}
+	if err := run(ctx, root, os.Args[1:]); err != nil {
 		slog.Error("コマンドに失敗しました", "error", err)
 		os.Exit(1)
 	}
@@ -43,12 +52,24 @@ func run(ctx context.Context, root string, args []string) error {
 			return start(ctx, root, index)
 		}
 	}
-	return errors.New("使い方: yabuki init または yabuki node <1|2|3>")
+	return walletCommand(os.Stdout, args)
 }
 
 func seeds(peers []string, index int) ([]string, error) {
+	bases := []string{"/dns4/node1/tcp/4001", "/dns4/node2/tcp/4001", "/dns4/node3/tcp/4001"}
+	if raw := os.Getenv("YABUKI_PEER_ADDRS"); raw != "" {
+		bases = strings.Split(raw, ",")
+	}
+	if len(bases) != 3 || len(peers) != 3 || index < 1 || index > 3 {
+		return nil, errors.New("接続先は登録順に3件指定してください")
+	}
+	seen := map[string]bool{}
 	var addrs []string
 	for i, pub := range peers {
+		if !network.ValidPeerAddress(bases[i]) || seen[bases[i]] {
+			return nil, errors.New("接続先が不正または重複しています")
+		}
+		seen[bases[i]] = true
 		if i+1 == index {
 			continue
 		}
@@ -56,12 +77,19 @@ func seeds(peers []string, index int) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		addrs = append(addrs, fmt.Sprintf("/dns4/node%d/tcp/4001/p2p/%s", i+1, id))
+		addrs = append(addrs, bases[i]+"/p2p/"+id)
 	}
 	return addrs, nil
 }
 
 func start(ctx context.Context, root string, index int) (err error) {
+	rpcListen := os.Getenv("YABUKI_RPC_LISTEN")
+	if rpcListen != "" {
+		addr, err := netip.ParseAddrPort(rpcListen)
+		if index != 1 || err != nil || addr.Port() == 0 || !(addr.Addr().IsLoopback() || addr.Addr().IsUnspecified()) {
+			return errors.New("RPC は node1 のループバックまたはコンテナ用待受先とポートを指定してください")
+		}
+	}
 	public := filepath.Join(root, "public")
 	dir := filepath.Join(root, fmt.Sprintf("node%d", index))
 	c, err := localnet.Load(public, dir, index)
@@ -90,7 +118,11 @@ func start(ctx context.Context, root string, index int) (err error) {
 			return err
 		}
 	}
-	transport, err := network.New(ctx, c.Identity, "/ip4/0.0.0.0/tcp/4001", peers, first.Hash, n.Handle)
+	listen := os.Getenv("YABUKI_P2P_LISTEN")
+	if listen == "" {
+		listen = "/ip4/0.0.0.0/tcp/4001"
+	}
+	transport, err := network.New(ctx, c.Identity, listen, peers, first.Hash, n.Handle)
 	if err != nil {
 		return err
 	}
@@ -100,7 +132,46 @@ func start(ctx context.Context, root string, index int) (err error) {
 		return err
 	}
 	slog.Info("ノード起動", "node", index, "genesis", first.Hash, "height", tip.Height, "hash", tip.Hash)
-	return n.Run(ctx, transport)
+	if rpcListen == "" {
+		return n.Run(ctx, transport)
+	}
+	listener, err := net.Listen("tcp", rpcListen)
+	if err != nil {
+		return err
+	}
+	return serve(ctx, listener, rpc.New(c.Genesis, store, n, transport), func(ctx context.Context) error {
+		return n.Run(ctx, transport)
+	})
+}
+
+// serve は RPC とノードのどちらかが終了した時点でもう一方も停止する。
+func serve(ctx context.Context, listener net.Listener, handler http.Handler, runNode func(context.Context) error) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	mux := http.NewServeMux()
+	mux.Handle("/rpc", handler)
+	server := &http.Server{
+		Handler: mux, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second,
+		WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10,
+	}
+	done := make(chan error, 1)
+	go func() {
+		err := server.Serve(listener)
+		if errors.Is(err, http.ErrServerClosed) {
+			err = nil
+		}
+		done <- err
+		cancel()
+	}()
+	slog.Info("RPC を開始しました", "address", listener.Addr())
+	runErr := runNode(ctx)
+	shutdown, stop := context.WithTimeout(context.Background(), 5*time.Second)
+	defer stop()
+	err := server.Shutdown(shutdown)
+	if err != nil {
+		err = errors.Join(err, server.Close())
+	}
+	return errors.Join(runErr, err, <-done)
 }
 
 func submitDemo(public string, store *storage.Store, n *node.Node) error {

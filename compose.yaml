@@ -4,6 +4,11 @@ x-runtime: &runtime
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
 
 x-node: &node
   <<: *runtime
@@ -26,6 +31,11 @@ services:
   node1:
     <<: *node
     command: ["node", "1"]
+    environment:
+      YABUKI_RPC_LISTEN: "0.0.0.0:8545"
+    ports:
+      - "127.0.0.1:${YABUKI_RPC_PORT:-8545}:8545"
+    networks: [default, rpc]
     volumes:
       - public:/data/public:ro
       - node1:/data/node1
@@ -43,8 +53,15 @@ services:
     volumes:
       - public:/data/public:ro
       - node3:/data/node3
+  client:
+    <<: *runtime
+    profiles: ["tools"]
+    volumes:
+      - admin:/data/admin:ro
 
 networks:
+  rpc:
+    driver: bridge
   default:
     internal: true
 

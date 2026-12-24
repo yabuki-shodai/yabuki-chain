@@ -47,11 +47,18 @@ func tcpAddress(addr ma.Multiaddr, listen bool) bool {
 	if len(protocols) != 2 || protocols[1].Code != ma.P_TCP {
 		return false
 	}
+	ip := protocols[0].Code == ma.P_IP4 || protocols[0].Code == ma.P_IP6
 	if listen {
-		return protocols[0].Code == ma.P_IP4
+		return ip
 	}
 	port, err := addr.ValueForProtocol(ma.P_TCP)
-	return err == nil && port != "0" && (protocols[0].Code == ma.P_IP4 || protocols[0].Code == ma.P_DNS4)
+	return err == nil && port != "0" && (ip || protocols[0].Code == ma.P_DNS4 || protocols[0].Code == ma.P_DNS6)
+}
+
+// ValidPeerAddress はピア ID を付ける前の接続先だけを検証する。
+func ValidPeerAddress(address string) bool {
+	addr, err := ma.NewMultiaddr(address)
+	return err == nil && tcpAddress(addr, false)
 }
 
 func parseSeeds(self string, seeds []string) ([]peer.AddrInfo, peers, error) {
@@ -63,7 +70,7 @@ func parseSeeds(self string, seeds []string) ([]peer.AddrInfo, peers, error) {
 	for _, seed := range seeds {
 		info, err := peer.AddrInfoFromString(seed)
 		if err != nil || len(info.Addrs) != 1 || !tcpAddress(info.Addrs[0], false) {
-			return nil, nil, errors.New("シードは IPv4 または DNS4 の TCP アドレスとピア ID で指定してください")
+			return nil, nil, errors.New("シードは IP または DNS の TCP アドレスとピア ID で指定してください")
 		}
 		pub, err := info.ID.ExtractPublicKey()
 		if err != nil || pub.Type() != p2pcrypto.Ed25519 || info.ID.String() == self || allowed[info.ID] {

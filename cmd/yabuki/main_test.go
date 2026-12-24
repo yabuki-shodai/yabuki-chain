@@ -22,6 +22,7 @@ func check(t *testing.T, err error) {
 }
 
 func TestCommands(t *testing.T) {
+	t.Setenv("YABUKI_PEER_ADDRS", "")
 	ctx := context.Background()
 	root := t.TempDir()
 	for _, args := range [][]string{nil, {"init", "extra"}, {"node"}, {"node", "0"}, {"node", "4"}, {"node", "bad"}} {

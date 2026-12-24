@@ -61,7 +61,7 @@ func New(ctx context.Context, key ed25519.PrivateKey, listen string, seeds []str
 	}
 	addr, err := ma.NewMultiaddr(listen)
 	if err != nil || !tcpAddress(addr, true) {
-		return nil, errors.New("待受先には IPv4 の TCP アドレスが必要です")
+		return nil, errors.New("待受先には IPv4 または IPv6 の TCP アドレスが必要です")
 	}
 	self, err := ID(key)
 	if err != nil {
