@@ -23,6 +23,16 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | AI-017 | ネットワーク結合検証 | 3ノードの送金と復旧 | 高 | AI-013、AI-015 | genesis | tests/integration | 確定、停止、再開、同期を再現 | 実通信・競合検出 | DONE | 649a325cac43337d70b503bc192d889e1f4c194b |
 | AI-018 | 設計・利用手順 | 動作確認と引き継ぎ | 高 | AI-016、AI-017 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DECISIONS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/PROGRESS.md | 全要件と履歴を照合 | 全体検証・リンク確認 | DONE | abd76bbc3a288655d3590760f66796f8729a16f1 |
 | AI-019 | ローカル設定 | 鍵・Genesis生成と再利用 | 高 | AI-003、AI-004 | worker | internal/localnet .gitignore | 鍵を分離し既存データを保護 | 初期化・再実行・破損検査 | DONE | 2bb0c5f21019ef7fbf6fc552814682b475775f5c |
+| AI-020 | JSON-RPC | 仕様10メソッドと履歴、統計 | 高 | AI-015 | transfers | internal/rpc internal/storage | 引数、上限、エラーと検索を検証 | Go 単体・競合 | DONE | d852941f210ee20d7e95b08b85539378361373c9 |
+| AI-021 | 送金クライアント | ローカル鍵、署名と問い合わせ | 高 | AI-004 | worker | internal/wallet | 鍵が流出せず署名可能 | 模擬RPC・異常系 | DONE | 5af500a5f5e4302e22a8521e91d3915ba5e507c8 |
+| AI-022 | YabukiScan | Next.jsと共有RPCクライアント、検索・詳細・統計 | 高 | AI-015 | genesis | apps .gitignore | 仕様第7章の検索と表示 | 型・Lint・ビルド | DONE | 60dbb7208a4a75a89febbea16a7093dbf7f89f47 |
+| AI-023 | 実行コマンド | RPC起動、ウォレットCLIとIPv6通信 | 高 | AI-020、AI-021 | transfers | cmd/yabuki compose.yaml internal/network internal/localnet | 管理鍵と生成先で送金できる | CLI・Compose・IPv6 | DONE | 201da57ab96f17411b23177da25e74b1d39b5f6f |
+| AI-024 | YabukiWallet | 鍵管理、署名、送受金、履歴、復元 | 高 | AI-022 | genesis | apps/wallet apps/app/wallet apps/explorer/Explorer.tsx | クライアントで完結する | ブラウザ試験 | IN_PROGRESS | 未コミット |
+| AI-025 | AWS 配備構成 | Terraformとノード配備、HTTPS、監視 | 高 | AI-019 | worker | infrastructure | 課金なしで配備物を検査 | fmt、validate、模擬テスト | IN_REVIEW | 未コミット |
+| AI-026 | 品質検証 | 競合、異常系、負荷とファジング | 高 | AI-020 | worker | tests/quality internal/node | 再現可能な検証と性能値 | race、fuzz、計測 | IN_PROGRESS | 未コミット |
+| AI-027 | E2E | 3ノードとブラウザ、送金を検証 | 高 | AI-023、AI-024の画面仕様確定 | transfers | tests/e2e | 送金が履歴と画面に反映 | Playwright・Compose | IN_PROGRESS | 未コミット |
+| AI-028 | 運用と引き継ぎ | 手順、検証結果と残課題 | 高 | AI-025〜027 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/DECISIONS.md docs/ai/PROGRESS.md | 差分と履歴を照合 | 全体検証 | TODO | 未コミット |
+| AI-029 | 実環境稼働 | 東京の実機配備とHTTPS・P2P・稼働の確認 | 高 | AI-028、課金・公開の許可と環境指定 | Manager | infrastructure | 実機の確定、送金と監視を確認 | 外部からのTLSと3台のログ | BLOCKED | 未コミット |
 
 ## 状態と記録方法
 

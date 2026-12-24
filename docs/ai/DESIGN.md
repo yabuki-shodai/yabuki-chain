@@ -78,3 +78,32 @@ Manager が git status と git diff で対象を確認する。秘密鍵、認�
 ### 再起動と鍵管理
 
 同じ署名鍵を複数 DB で同時に使用しない。古い DB の復元やデータの消去によって以前の署名記録が失われると、二重署名を防げなくなる。履歴や署名候補の破損時は停止し、対応する鍵と最新の DB を確認する。署名記録を手作業で削除して再開しない。
+
+## フェーズ3〜6
+
+### JSON-RPC 2.0
+
+指定ノードの `POST /rpc` に JSON を送る。パラメーターは名前付きオブジェクト。通知は応答本文を返さない。要求本文は64 KiB、バッチは16件、同時要求は8件、ノード全体で1秒間に100呼び出しを上限とする。頻度・同時数の超過は HTTP 429、本文超過は413で拒否する。
+
+| メソッド | params | result |
+| --- | --- | --- |
+| getChainInfo | 空 | chain_id、genesis_hash、height、hash、total_supply、min_fee、admin_address、peer_count、pending_count、tps、block_interval |
+| getBlockHeight | 空 | 確定済みの最新高 |
+| getBlockByHeight / getBlockByHash | height / hash | 承認署名を含むブロック |
+| getTransaction | hash | 確定済み取引 |
+| getTransactions | 任意の address、offset（既定0）、limit（1〜100、既定20） | items に transaction、height、timestamp を含む新着順の配列。more は続きの有無 |
+| getBalance / getNonce | address | 最小単位の残高 / 次の送金に使う番号。未登録は0 |
+| sendTransaction | transaction | 署名検証後に受理した取引のハッシュ。確定は getTransaction で確認する |
+| getPeers / getValidators | 空 | 接続中の Peer ID / Genesis 登録順の公開鍵 |
+
+不正な JSON は -32700、要求形式は -32600、未対応メソッドは -32601、引数は -32602、内部エラーは -32603、対象なしは -32004、送金拒否は -32010、過負荷は -32029。金額は最小単位の整数で表す。
+
+### 履歴と集計
+
+bbolt の同一書き込みトランザクションで確定ブロック、全体および送受信者別の取引索引、ブロック集計を更新する。旧 DB では初回起動時に確定済み履歴から索引を構築する。集計は直近最大60ブロックの取引数と経過秒数から TPS、生成間隔を計算する。Genesis のみなら両方0。offset は各照会時点の先頭から数えるため新しい確定を挟むページ間で重複し得る。
+
+### クライアントとノードの境界
+
+- CLI は秘密鍵ファイルを Linux 上の本人専用の権限で管理する。ノードに渡す値は署名済み取引と公開情報だけとする。
+- ブラウザは同一オリジンの /rpc を介して照会と送信を行い、鍵生成、保管、復元と署名はブラウザ内で行う。Next.js の転送先は運用者が設定する。
+- Docker はホストのループバックにだけ RPC を公開する。Lightsail はノード間 IPv6 通信と管理端末からの SSH を接続元で制限し、node1 のリバースプロキシだけに外部向け HTTPS を設定する。
