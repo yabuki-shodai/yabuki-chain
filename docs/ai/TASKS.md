@@ -15,6 +15,14 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | AI-009 | 結合検証 | 独立 DB での送金と再起動の再現 | 高 | AI-008 | genesis | tests/integration | 独立した実行で同じ履歴と状態 | 複数ブロック・再送・再起動 | DONE | 5aeb52cc61fbd62344169118e51b86b63a260674 |
 | AI-010 | 利用手順と最終確認 | 仕様と実装の対応、検証手順を記録 | 中 | AI-009 | Manager | README.md、docs/ai/*.md | 全体の検証と記録が完了 | Go 全体検証、リンクと履歴の照合 | DONE | be26cbb8f03321977a2cb0a5550bac4c37918f6b |
 | AI-011 | 保存済みブロックの照合を共通化 | 承認と提案順の検証をチェーン層に集約 | 高 | AI-007 | genesis | internal/blockchain | 再起動と追加時に同じ署名・登録規則を使える | 署名、登録外、承認不足、順序違いを単体検証 | DONE | f24351f316f1689e5732d267e28b4a61488409ba |
+| AI-012 | Mempool | 署名・残高・連番の検証と再構築 | 高 | AI-008 | worker | internal/mempool | 容量超過と競合を拒否 | 正常・過負荷・再送 | DONE | d071a9ea4d8dca9ae3aad5b115f486689b95f334 |
+| AI-013 | P2P | 登録ピアの検出、通信、再接続 | 高 | AI-008 | genesis | internal/network go.mod go.sum | 実通信と未登録の拒否 | ループバックと不正入力 | IN_PROGRESS | 未コミット |
+| AI-014 | PoA | 署名前の永続記録と承認収集 | 高 | AI-011、AI-008 | transfers | internal/block internal/blockchain internal/storage internal/consensus/poa | 再起動後も別提案を署名しない | 競合・停止復旧 | DONE | 6cd46c14862833f66a50c6e4052118f3c0d50de4 |
+| AI-015 | ノード統合 | 取引配信、提案、承認、確定、同期 | 高 | AI-012、AI-014 | transfers | internal/node | 順番と全員承認を守り追従する | 正常・異常系テスト | IN_PROGRESS | 未コミット |
+| AI-016 | 3ノード構成 | ローカル初期化と起動、Docker構成 | 高 | AI-013、AI-015、AI-019 | transfers | cmd/yabuki Dockerfile compose.yaml .dockerignore | 独立した鍵とDBで動作 | Compose 起動・ログ確認 | TODO | 未コミット |
+| AI-017 | ネットワーク結合検証 | 3ノードの送金と復旧 | 高 | AI-013、AI-015 | genesis | tests/integration | 確定、停止、再開、同期を再現 | 実通信・競合検出 | TODO | 未コミット |
+| AI-018 | 設計・利用手順 | 動作確認と引き継ぎ | 高 | AI-016、AI-017 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DECISIONS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/PROGRESS.md | 全要件と履歴を照合 | 全体検証・リンク確認 | TODO | 未コミット |
+| AI-019 | ローカル設定 | 鍵・Genesis生成と再利用 | 高 | AI-003、AI-004 | worker | internal/localnet .gitignore | 鍵を分離し既存データを保護 | 初期化・再実行・破損検査 | DONE | 2bb0c5f21019ef7fbf6fc552814682b475775f5c |
 
 ## 状態と記録方法
 
