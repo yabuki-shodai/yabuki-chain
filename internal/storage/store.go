@@ -59,9 +59,15 @@ func Open(path string, g config.Genesis) (*Store, error) {
 			}
 		}
 		if empty {
+			if err := initHistory(tx); err != nil {
+				return err
+			}
 			return save(tx, first, nil, initial)
 		}
-		return checkChain(tx, g)
+		if err := checkChain(tx, g); err != nil {
+			return err
+		}
+		return initHistory(tx)
 	})
 	if err != nil {
 		return nil, errors.Join(err, db.Close())
@@ -174,7 +180,7 @@ func save(tx *bolt.Tx, b block.Block, current, next account.State) error {
 			return err
 		}
 	}
-	return nil
+	return indexBlock(tx, b)
 }
 
 func write(tx *bolt.Tx, name string, key []byte, value any) error {
