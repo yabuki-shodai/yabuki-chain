@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync"
 	"time"
 
 	bolt "go.etcd.io/bbolt"
@@ -29,8 +30,9 @@ const (
 )
 
 type Store struct {
-	db *bolt.DB
-	g  config.Genesis
+	db     *bolt.DB
+	g      config.Genesis
+	signMu sync.Mutex
 }
 
 // Open は空の DB に限り Genesis を作成し、既存の DB は起点と先端を検査する。
@@ -67,7 +69,11 @@ func Open(path string, g config.Genesis) (*Store, error) {
 	return &Store{db: db, g: g}, nil
 }
 
-func (s *Store) Close() error { return s.db.Close() }
+func (s *Store) Close() error {
+	s.signMu.Lock()
+	defer s.signMu.Unlock()
+	return s.db.Close()
+}
 
 func checkChain(tx *bolt.Tx, g config.Genesis) error {
 	first, err := readBlock(tx, heightKey(0))
@@ -83,6 +89,19 @@ func checkChain(tx *bolt.Tx, g config.Genesis) error {
 	}
 	if state.Root() != tip.StateRoot {
 		return errors.New("保存状態と先端ブロックの状態ルートが一致しません")
+	}
+	candidate, err := pending(tx, tip)
+	if err != nil {
+		return err
+	}
+	if candidate != nil {
+		draft, err := blockchain.Draft(g, tip, state, candidate.Timestamp, candidate.Transactions, candidate.Validator)
+		if err != nil {
+			return err
+		}
+		if !sameCandidate(draft, *candidate) {
+			return errors.New("保存した署名候補が再実行結果と一致しません")
+		}
 	}
 	if tip.Height == 0 {
 		return nil
@@ -108,6 +127,8 @@ func checkChain(tx *bolt.Tx, g config.Genesis) error {
 
 // Append は先端の読み取りから新しい状態の反映までを同じ書き込みトランザクションで行う。
 func (s *Store) Append(b block.Block) error {
+	s.signMu.Lock()
+	defer s.signMu.Unlock()
 	return s.db.Update(func(tx *bolt.Tx) error {
 		parent, current, err := snapshot(tx)
 		if err != nil {
@@ -115,6 +136,9 @@ func (s *Store) Append(b block.Block) error {
 		}
 		next, err := blockchain.Apply(s.g, parent, current, b)
 		if err != nil {
+			return err
+		}
+		if err := finishCandidate(tx, parent, b); err != nil {
 			return err
 		}
 		return save(tx, b, current, next)

@@ -85,6 +85,19 @@ func Build(g config.Genesis, parent block.Block, state account.State, timestamp 
 	if err != nil {
 		return block.Block{}, err
 	}
+	b, err := Draft(g, parent, state, timestamp, txs, key)
+	if err != nil {
+		return block.Block{}, err
+	}
+	b.Signature, err = crypto.Sign(private, b.Hash)
+	if err != nil {
+		return block.Block{}, err
+	}
+	return b, nil
+}
+
+// Draft は取引と提案順を検証し、署名前に永続化できる候補を返す。
+func Draft(g config.Genesis, parent block.Block, state account.State, timestamp int64, txs []transaction.Transaction, key string) (block.Block, error) {
 	if err := checkProposer(g, parent, key); err != nil {
 		return block.Block{}, err
 	}
@@ -92,7 +105,7 @@ func Build(g config.Genesis, parent block.Block, state account.State, timestamp 
 	if err != nil {
 		return block.Block{}, err
 	}
-	return block.New(parent, timestamp, next.Root(), txs, private)
+	return block.Unsigned(parent, timestamp, next.Root(), txs, key)
 }
 
 func validateProposalHeader(g config.Genesis, parent, b block.Block) error {

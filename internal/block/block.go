@@ -62,6 +62,19 @@ func New(parent Block, timestamp int64, stateRoot string, txs []transaction.Tran
 	if err != nil {
 		return Block{}, err
 	}
+	b, err := Unsigned(parent, timestamp, stateRoot, txs, key)
+	if err != nil {
+		return Block{}, err
+	}
+	b.Signature, err = crypto.Sign(private, b.Hash)
+	if err != nil {
+		return Block{}, err
+	}
+	return b, nil
+}
+
+// Unsigned は署名対象を確定し、秘密鍵を使わずに候補を組み立てる。
+func Unsigned(parent Block, timestamp int64, stateRoot string, txs []transaction.Transaction, key string) (Block, error) {
 	b := Block{
 		Version: 1, Height: parent.Height + 1, Timestamp: timestamp, PreviousHash: parent.Hash,
 		StateRoot: stateRoot, Validator: key, Transactions: txs,
@@ -75,10 +88,6 @@ func New(parent Block, timestamp int64, stateRoot string, txs []transaction.Tran
 	b.Transactions = slices.Clone(txs)
 	b.TransactionsRoot = TransactionsRoot(b.Transactions)
 	b.Hash = b.digest()
-	b.Signature, err = crypto.Sign(private, b.Hash)
-	if err != nil {
-		return Block{}, err
-	}
 	return b, nil
 }
 
@@ -93,6 +102,9 @@ func (b Block) checkParent(parent Block) error {
 }
 
 func (b Block) checkFields() error {
+	if !crypto.ValidPublicKey(b.Validator) {
+		return errors.New("提案者の公開鍵が不正です")
+	}
 	if b.Version != 1 || b.Height == 0 || b.Timestamp <= 0 {
 		return errors.New("通常ブロックの版、高さまたは時刻が不正です")
 	}
