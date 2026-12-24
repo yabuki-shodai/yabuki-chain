@@ -9,3 +9,10 @@
 !.env.example
 *.test
 coverage.out
+/apps/node_modules/
+/apps/.next/
+/apps/out/
+/apps/next-env.d.ts
+/apps/*.tsbuildinfo
+/apps/test-results/
+/apps/playwright-report/
