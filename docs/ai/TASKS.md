@@ -32,7 +32,10 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | AI-026 | 品質検証 | 競合、異常系、負荷とファジング | 高 | AI-020 | worker | tests/quality internal/node | 再現可能な検証と性能値 | race、fuzz、計測 | DONE | 18662aee872cf5e55cc2fef62a5ce58a2887ebd5 |
 | AI-027 | E2E | 3ノードとブラウザ、送金を検証 | 高 | AI-023、AI-024の画面仕様確定 | transfers | tests/e2e | 送金が履歴と画面に反映 | Playwright・Compose | DONE | 1731c0778f84947c31ffb3a520f0924e8af330f2 |
 | AI-028 | 運用と引き継ぎ | 手順、検証結果と残課題 | 高 | AI-025〜027 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/DECISIONS.md docs/ai/PROGRESS.md | 差分と履歴を照合 | 全体検証 | DONE | 39cf0c25bf2d7cbce67acca3ce7e132b79f3d738 |
-| AI-029 | 実環境稼働 | 東京の実機配備とHTTPS・P2P・稼働の確認 | 高 | AI-028、課金・公開の許可と環境指定 | Manager | infrastructure | 実機の確定、送金と監視を確認 | 外部からのTLSと3台のログ | BLOCKED | 未コミット |
+
+## 対象範囲の変更
+
+ユーザーの指定により、フェーズ5は AI-025 の Terraform 構成、配備手順、ローカル検証で完了した。実環境への配備と稼働確認に割り当てた AI-029 は未実施のまま今回の集計から除外し、欠番とする。
 
 ## 状態と記録方法
 
