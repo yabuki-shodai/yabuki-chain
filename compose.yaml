@@ -1,0 +1,56 @@
+x-runtime: &runtime
+  image: "${COMPOSE_PROJECT_NAME:-yabuki-chain}:local"
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-node: &node
+  <<: *runtime
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
+services:
+  init:
+    <<: *runtime
+    build: .
+    command: ["init"]
+    network_mode: none
+    volumes:
+      - public:/data/public
+      - admin:/data/admin
+      - node1:/data/node1
+      - node2:/data/node2
+      - node3:/data/node3
+  node1:
+    <<: *node
+    command: ["node", "1"]
+    volumes:
+      - public:/data/public:ro
+      - node1:/data/node1
+  node2:
+    <<: *node
+    command: ["node", "2"]
+    volumes:
+      - public:/data/public:ro
+      - node2:/data/node2
+  node3:
+    <<: *node
+    command: ["node", "3"]
+    environment:
+      YABUKI_DEMO: "${YABUKI_DEMO:-0}"
+    volumes:
+      - public:/data/public:ro
+      - node3:/data/node3
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  public:
+  admin:
+  node1:
+  node2:
+  node3:
