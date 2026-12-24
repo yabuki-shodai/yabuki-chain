@@ -1,4 +1,6 @@
 import Link from "next/link";
+import ui from "@/app/ui.module.css";
+import styles from "./wallet.module.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDownLeft, ArrowUpRight, Copy, Send } from "lucide-react";
 import { formatYBK, rpc, RpcError, type ChainInfo, type History } from "@/lib/rpc";
@@ -79,24 +81,24 @@ function Transfer({ wallet, account }: { wallet: Wallet; account?: Snapshot }) {
     }
   }
 
-  return <section className="panel wallet-pane transfer-form">
+  return <section className={`${ui.panel} ${styles.pane} ${styles.transferForm}`}>
     <h2><Send size={19} />{review ? "送金内容の確認" : "送金"}</h2>
-    {review ? <div className="review">
-      <p>送金先アドレス<strong className="code">{review.to}</strong></p>
-      <p>チェーン ID<strong className="code">{review.chain}</strong></p>
+    {review ? <div className={styles.review}>
+      <p>送金先アドレス<strong className={ui.code}>{review.to}</strong></p>
+      <p>チェーン ID<strong className={ui.code}>{review.chain}</strong></p>
       <p>送金額<strong>{formatYBK(review.units)} YBK</strong></p>
       <p>手数料<strong>{formatYBK(fee)} YBK</strong></p>
       <p>合計<strong>{formatYBK(review.units + fee)} YBK</strong></p>
-      <button className="button" disabled={sending} onClick={send}>{sending ? "送信中…" : "署名して送金"}</button>
-      <button className="text-button" disabled={sending} onClick={() => setReview(undefined)}>入力に戻る</button>
+      <button className={ui.button} disabled={sending} onClick={send}>{sending ? "送信中…" : "署名して送金"}</button>
+      <button className={styles.textButton} disabled={sending} onClick={() => setReview(undefined)}>入力に戻る</button>
     </div> : <form onSubmit={confirm}>
       <label>送金先アドレス<input placeholder="ybk…" autoComplete="off" spellCheck={false} required value={to} onChange={e => setTo(e.target.value)} /></label>
       <label>送金額（YBK）<input inputMode="decimal" placeholder="0.00000000" required value={amount} onChange={e => setAmount(e.target.value)} /></label>
-      <small>手数料 {formatYBK(fee)} YBK</small>
-      <button className="button" disabled={!account}>送金内容を確認</button>
+      <small className={ui.meta}>手数料 {formatYBK(fee)} YBK</small>
+      <button className={ui.button} disabled={!account}>送金内容を確認</button>
     </form>}
     {error && <p role="alert">{error}</p>}
-    {sent && <p className="sent" role="status">送信しました。確定後に取引履歴へ反映されます。<br/>{sent}</p>}
+    {sent && <p className={styles.sent} role="status">送信しました。確定後に取引履歴へ反映されます。<br/>{sent}</p>}
   </section>;
 }
 
@@ -131,15 +133,15 @@ export default function Account({ wallet }: { wallet: Wallet }) {
   const account = failed ? undefined : data?.account;
   return <>
     {failed && <p role="alert">残高を取得できません。接続先とネットワーク設定を確認してください。自動で再試行します。</p>}
-    <div className="wallet-grid">
-      <section className="balance wallet-pane">
+    <div className={styles.grid}>
+      <section className={`${styles.balance} ${styles.pane}`}>
         <h1>利用可能な残高</h1>
         <div><strong data-testid="wallet-balance">{account ? formatYBK(account.balance) : "—"}</strong> YBK</div>
-        <small>Nonce　{account?.nonce ?? "—"}</small>
-        <small className="code">{account?.chain}</small>
-        <div className="receive">
+        <small className={ui.meta}>Nonce　{account?.nonce ?? "—"}</small>
+        <small className={`${ui.meta} ${ui.code}`}>{account?.chain}</small>
+        <div className={styles.receive}>
           <h2>受取アドレス</h2>
-          <Link className="code" data-testid="wallet-address" href={"/?view=address&id=" + address}>{address}</Link>
+          <Link className={ui.code} data-testid="wallet-address" href={"/?view=address&id=" + address}>{address}</Link>
           <button onClick={async () => {
             try {
               await navigator.clipboard.writeText(address);
@@ -153,18 +155,18 @@ export default function Account({ wallet }: { wallet: Wallet }) {
       </section>
       <Transfer wallet={wallet} account={account} />
     </div>
-    <section className="panel wallet-pane history">
+    <section className={`${ui.panel} ${styles.pane} ${styles.history}`}>
       <div><h2>取引履歴</h2><Link href={"/?view=address&id=" + address}>すべて見る</Link></div>
       {account && data ? data.history.items?.length ? data.history.items.map(({ transaction: tx, timestamp }) => {
         const outgoing = tx.from === address;
-        return <div key={tx.hash} className="history-row">
+        return <div key={tx.hash} className={styles.historyRow}>
           {outgoing ? <ArrowUpRight /> : <ArrowDownLeft />}
-          <span>{outgoing ? "送金" : "受取"}<small>{new Date(timestamp * 1000).toLocaleString("ja-JP")}</small></span>
-          <Link className="code" href={"/?view=transaction&id=" + tx.hash}>{short(tx.hash)}</Link>
+          <span>{outgoing ? "送金" : "受取"}<small className={ui.meta}>{new Date(timestamp * 1000).toLocaleString("ja-JP")}</small></span>
+          <Link className={ui.code} href={"/?view=transaction&id=" + tx.hash}>{short(tx.hash)}</Link>
           <strong>{formatYBK(tx.amount)} YBK</strong>
         </div>;
-      }) : <p className="empty">確定済みの取引はありません</p> :
-        <p className="empty">{failed ? "取引履歴を取得できません" : "読み込み中…"}</p>}
+      }) : <p className={ui.empty}>確定済みの取引はありません</p> :
+        <p className={ui.empty}>{failed ? "取引履歴を取得できません" : "読み込み中…"}</p>}
     </section>
   </>;
 }

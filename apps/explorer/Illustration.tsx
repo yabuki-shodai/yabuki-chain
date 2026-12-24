@@ -1,7 +1,9 @@
+import styles from "./Explorer.module.css";
+
 // 立方体の各面を共通の投影で描画する。ネットワークの実測値は概要のグラフで示す。
 export function Illustration() {
   return (
-    <svg className="art" viewBox="0 0 550 270" fill="none" aria-hidden>
+    <svg className={styles.art} viewBox="0 0 550 270" fill="none" aria-hidden>
       <defs>
         <linearGradient id="upper" x2="1" y2=".6">
           <stop stopColor="#91f3ff" /><stop offset="1" stopColor="#4683ff" />
