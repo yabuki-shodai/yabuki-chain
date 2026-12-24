@@ -21,7 +21,7 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | AI-015 | ノード統合 | 取引配信、提案、承認、確定、同期 | 高 | AI-012、AI-014 | transfers | internal/node | 順番と全員承認を守り追従する | 正常・異常系テスト | DONE | 2f95081b0ec115a6ed221dbec1951399b89ba467 |
 | AI-016 | 3ノード構成 | ローカル初期化と起動、Docker構成 | 高 | AI-013、AI-015、AI-019 | transfers | cmd/yabuki Dockerfile compose.yaml .dockerignore | 独立した鍵とDBで動作 | Compose 起動・ログ確認 | DONE | 1fc49998222517b4eb0d2023845a5d4c870184fa |
 | AI-017 | ネットワーク結合検証 | 3ノードの送金と復旧 | 高 | AI-013、AI-015 | genesis | tests/integration | 確定、停止、再開、同期を再現 | 実通信・競合検出 | DONE | 649a325cac43337d70b503bc192d889e1f4c194b |
-| AI-018 | 設計・利用手順 | 動作確認と引き継ぎ | 高 | AI-016、AI-017 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DECISIONS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/PROGRESS.md | 全要件と履歴を照合 | 全体検証・リンク確認 | IN_REVIEW | 未コミット |
+| AI-018 | 設計・利用手順 | 動作確認と引き継ぎ | 高 | AI-016、AI-017 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DECISIONS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/PROGRESS.md | 全要件と履歴を照合 | 全体検証・リンク確認 | DONE | abd76bbc3a288655d3590760f66796f8729a16f1 |
 | AI-019 | ローカル設定 | 鍵・Genesis生成と再利用 | 高 | AI-003、AI-004 | worker | internal/localnet .gitignore | 鍵を分離し既存データを保護 | 初期化・再実行・破損検査 | DONE | 2bb0c5f21019ef7fbf6fc552814682b475775f5c |
 
 ## 状態と記録方法
