@@ -33,6 +33,7 @@ header { background: white; }
 .brand svg { margin-right: 10px; }
 .brand span { color: var(--blue); }
 nav { gap: 32px; align-self: stretch; }
+nav .compact-label { display: none; }
 nav a {
   display: grid;
   align-items: center;
@@ -168,7 +169,7 @@ footer { padding-block: 26px; font-size: 12px; text-align: center; color: var(--
   .bars { height: 23px; }
   .bars a { max-width: 35px; }
   .bar { flex-wrap: wrap; gap: 0 16px; padding-top: 13px; }
-  nav { order: 3; width: 100%; height: 48px; overflow-x: auto; white-space: nowrap; }
+  nav { order: 3; width: 100%; height: 48px; white-space: nowrap; }
   .pair .empty { min-height: 130px; }
 }
 @media (max-width: 650px) {
@@ -184,7 +185,9 @@ footer { padding-block: 26px; font-size: 12px; text-align: center; color: var(--
   .search input::placeholder { font-size: 12px; }
   .search button { padding: 9px 16px; font-size: 14px; }
   .search svg { width: 16px; }
-  nav { gap: 21px; }
+  nav { justify-content: space-between; gap: 8px; }
+  nav .wide-label { display: none; }
+  nav .compact-label { display: inline; }
   nav a { font-size: 13px; }
   .dashboard { margin-top: -36px; }
   .pair, .content { gap: 15px; }
@@ -217,5 +220,5 @@ footer { padding-block: 26px; font-size: 12px; text-align: center; color: var(--
   .record .glyph { display: none; }
   .stats small svg { display: none; }
   .stats strong { font-size: 18px; }
-  nav { gap: 15px; }
+  nav a { font-size: 12px; }
 }

@@ -28,7 +28,7 @@ function SearchBox() {
     }}>
       <div className="search">
         <Search size={21} aria-hidden />
-        <input name="query" type="search" placeholder="アドレス、取引・ブロックハッシュ、ブロック高" aria-label="チェーンを検索" maxLength={80} required onChange={() => setInvalid(false)} />
+        <input name="query" type="search" placeholder="アドレス、ハッシュ、ブロック高" aria-label="チェーンを検索" maxLength={80} required onChange={() => setInvalid(false)} />
         <button>検索</button>
       </div>
       {invalid && <span role="alert">アドレス、64桁のハッシュ、またはブロック高を入力してください。</span>}
@@ -82,8 +82,10 @@ function Screen({ view, id, page }: { view: string; id: string; page: number }) 
             Yabuki<span>Scan</span>
           </Link>
           <nav>{sections.map(([slug, text]) => (
-            <Link key={slug} aria-current={active === slug ? "page" : undefined} href={slug ? "/?view=" + slug : "/"}>{text}</Link>
-          ))}</nav>
+            <Link key={slug} aria-current={active === slug ? "page" : undefined} href={slug ? "/?view=" + slug : "/"}>
+              {slug === "transactions" ? <><span className="wide-label">{text}</span><span className="compact-label">取引</span></> : text}
+            </Link>
+          ))}<Link href="/wallet">ウォレット</Link></nav>
           <span className="network"><i className={error ? "bad" : data ? "ok" : ""} />テストネット</span>
         </div>
       </header>

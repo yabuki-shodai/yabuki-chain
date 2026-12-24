@@ -1,11 +1,13 @@
 {
   "name": "yabuki-apps",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --test wallet/crypto.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
