@@ -13,7 +13,7 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | AI-007 | Genesis とチェーン検証 | 初期状態生成、通常ブロック作成と再実行 | 高 | AI-003、AI-005、AI-006 | genesis | internal/blockchain | 設定と状態に基づき決定的に生成・検証 | 仕様書第2章の再現性、残高、状態改変 | DONE | 4627fbe546a59fc1931960ee1d31682a87c81612 |
 | AI-008 | bbolt 永続化 | 初期化、原子的な追加と検索、再オープン | 高 | AI-007、AI-011 | transfers | internal/storage、go.mod、go.sum | 異なる起点を拒否し履歴と残高を復元 | DB 再起動、失敗時のロールバック | DONE | e6177e1326fcab671265e858a83707c5f402f4a3 |
 | AI-009 | 結合検証 | 独立 DB での送金と再起動の再現 | 高 | AI-008 | genesis | tests/integration | 独立した実行で同じ履歴と状態 | 複数ブロック・再送・再起動 | DONE | 5aeb52cc61fbd62344169118e51b86b63a260674 |
-| AI-010 | 利用手順と最終確認 | 仕様と実装の対応、検証手順を記録 | 中 | AI-009 | Manager | README.md、docs/ai/*.md | 全体の検証と記録が完了 | Go 全体検証、リンクと履歴の照合 | IN_REVIEW | 未コミット |
+| AI-010 | 利用手順と最終確認 | 仕様と実装の対応、検証手順を記録 | 中 | AI-009 | Manager | README.md、docs/ai/*.md | 全体の検証と記録が完了 | Go 全体検証、リンクと履歴の照合 | DONE | be26cbb8f03321977a2cb0a5550bac4c37918f6b |
 | AI-011 | 保存済みブロックの照合を共通化 | 承認と提案順の検証をチェーン層に集約 | 高 | AI-007 | genesis | internal/blockchain | 再起動と追加時に同じ署名・登録規則を使える | 署名、登録外、承認不足、順序違いを単体検証 | DONE | f24351f316f1689e5732d267e28b4a61488409ba |
 
 ## 状態と記録方法
