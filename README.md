@@ -2,11 +2,43 @@
 
 YabukiChain は、Go で開発する Proof of Authority（PoA）方式のレイヤー1ブロックチェーンです。3台のバリデータで稼働する、軽量かつ低コストなテストネットを目指します。
 
-[開発ロードマップ](docs/specification.md) のフェーズ1を実装しました。Go パッケージとテストで、Genesis の生成から署名付き送金、ブロックの検証、bbolt への保存と復元まで確認できます。ネットワーク通信やノード起動用の CLI は今後の開発範囲です。
+[開発ロードマップ](docs/specification.md) のフェーズ2まで実装しました。ローカルで3台のバリデータを起動し、署名付き送金の配信、全員承認によるブロックの確定、保存、停止と復旧を確認できます。
 
-## ローカルで検証する
+## Docker で3ノードを起動する
 
-Go 1.22 以上を用意し、リポジトリのルートで実行してください。初回は Go モジュールの取得にネットワーク接続が必要です。
+Linux または WSL で Go 1.22 以上と Docker Compose v2 を用意し、リポジトリのルートで実行します。初回は依存モジュールの取得に時間がかかります。Dockerfile はホストでビルドした Linux 用バイナリだけを取り込むため、コードを変更した場合も最初の行から実行してください。
+
+```sh
+CGO_ENABLED=0 GOOS=linux go build -o bin/yabuki ./cmd/yabuki
+YABUKI_DEMO=1 docker compose up --build -d
+docker compose ps -a
+docker compose logs -f node1 node2 node3
+```
+
+- 初期化用の `init` が終了コード0で終了し、3台が稼働します。各ノードは Compose 内の DNS で相手を見つけ、登録された通信鍵の Peer ID を確認します。ホストにはポートを公開しません。
+- `YABUKI_DEMO=1` を付けると node3 が管理者から最初のバリデータ宛ての署名済み送金（1 YBK）を配信します。不要なら変数を省略します。初期化時に作成した同じ取引は確定後に再送しません。
+- 各ノードの「ブロック確定」ログで、同じ `height` の `hash` と `transactions` が一致することを確認します。デモ送金を含む高さは `transactions=1` です。通常は約5秒ごとに空ブロックも生成します。
+
+### 停止と復旧を確認する
+
+ログの追跡を Ctrl+C で終了し、次のコマンドを順に実行します。
+
+```sh
+docker compose stop node3
+docker compose logs --tail=5 node1 node2
+sleep 11
+docker compose logs --tail=5 node1 node2
+docker compose start node3
+docker compose logs -f node1 node2 node3
+```
+
+停止前に承認済みのブロックが反映された後は、残り2台だけでは新たに確定できません。停止中に生成間隔を2回分ほど待って高さを比較し、復帰後に3台が同じ履歴に追従することを確認します。
+
+検証を終えるときは `docker compose down` で停止します。次回も同じプロジェクト名と名前付きボリュームを使ってください。管理者鍵は初期化用の専用ボリュームに、各ノードの署名鍵・通信鍵と DB はそれぞれの専用ボリュームに保存します。秘密鍵を複製して別の DB で動かすことや、古い DB に戻すことは二重署名につながるため避けてください。
+
+## Go のテストを実行する
+
+Linux または WSL で実行してください。鍵ファイルの権限を検査するため、一時ディレクトリには Linux のファイルシステムを使用します。
 
 ```sh
 go mod download
@@ -20,7 +52,7 @@ go test -v -count=1 ./tests/integration
 
 ### Genesis と鍵の取り扱い
 
-[サンプル設定](configs/genesis.json) は起点の再現用です。対応する秘密鍵は保存していないため、この設定での送金や承認はできません。別のチェーンで試す場合は設定をコピーし、自分で生成した管理アドレスと3名分の公開鍵を指定して、新しい DB を使ってください。秘密鍵は設定ファイルやリポジトリに含めないでください。
+[サンプル設定](configs/genesis.json) はフェーズ1の起点の再現用です。サンプルに対応する秘密鍵は保存していないため、この設定での送金や承認はできません。Compose では実行環境ごとに別の Genesis を生成します。秘密鍵は設定ファイルやリポジトリに含めないでください。
 
 サンプルの Genesis ハッシュは `3454458cf94982b27c0ca9d0cac4cd1eebe469e145625fe26851757556c2558b` です。設定の検証方法やハッシュの計算規則は [設計文書](docs/ai/DESIGN.md) に記載しています。
 
@@ -57,7 +89,7 @@ go test -v -count=1 ./tests/integration
 
 ## 開発方針
 
-チェーン本体には Go、永続化には bbolt を使用しています。P2P 通信は go-libp2p、RPC は JSON-RPC 2.0 を採用する予定です。今後は Docker でローカルに3ノードを起動し、送金、ブロックの確定、ノード間の同期を確認します。その後、Terraform で AWS の東京リージョンに Amazon Lightsail 3台を構築し、テストネットを運用します。
+チェーン本体には Go、永続化には bbolt、P2P 通信には go-libp2p を使用しています。次のフェーズで JSON-RPC 2.0 とウォレット操作用 CLI を整備する予定です。通信と署名の規則は [設計文書](docs/ai/DESIGN.md) を参照してください。
 
 ## MVP 完成後
 
