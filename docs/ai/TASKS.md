@@ -27,11 +27,11 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | AI-021 | 送金クライアント | ローカル鍵、署名と問い合わせ | 高 | AI-004 | worker | internal/wallet | 鍵が流出せず署名可能 | 模擬RPC・異常系 | DONE | 5af500a5f5e4302e22a8521e91d3915ba5e507c8 |
 | AI-022 | YabukiScan | Next.jsと共有RPCクライアント、検索・詳細・統計 | 高 | AI-015 | genesis | apps .gitignore | 仕様第7章の検索と表示 | 型・Lint・ビルド | DONE | 60dbb7208a4a75a89febbea16a7093dbf7f89f47 |
 | AI-023 | 実行コマンド | RPC起動、ウォレットCLIとIPv6通信 | 高 | AI-020、AI-021 | transfers | cmd/yabuki compose.yaml internal/network internal/localnet | 管理鍵と生成先で送金できる | CLI・Compose・IPv6 | DONE | 201da57ab96f17411b23177da25e74b1d39b5f6f |
-| AI-024 | YabukiWallet | 鍵管理、署名、送受金、履歴、復元 | 高 | AI-022 | genesis | apps/wallet apps/app/wallet apps/explorer/Explorer.tsx | クライアントで完結する | ブラウザ試験 | IN_PROGRESS | 未コミット |
-| AI-025 | AWS 配備構成 | Terraformとノード配備、HTTPS、監視 | 高 | AI-019 | worker | infrastructure | 課金なしで配備物を検査 | fmt、validate、模擬テスト | IN_REVIEW | 未コミット |
-| AI-026 | 品質検証 | 競合、異常系、負荷とファジング | 高 | AI-020 | worker | tests/quality internal/node | 再現可能な検証と性能値 | race、fuzz、計測 | IN_PROGRESS | 未コミット |
-| AI-027 | E2E | 3ノードとブラウザ、送金を検証 | 高 | AI-023、AI-024の画面仕様確定 | transfers | tests/e2e | 送金が履歴と画面に反映 | Playwright・Compose | IN_PROGRESS | 未コミット |
-| AI-028 | 運用と引き継ぎ | 手順、検証結果と残課題 | 高 | AI-025〜027 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/DECISIONS.md docs/ai/PROGRESS.md | 差分と履歴を照合 | 全体検証 | TODO | 未コミット |
+| AI-024 | YabukiWallet | 鍵管理、署名、送受金、履歴、復元 | 高 | AI-022 | genesis | apps/wallet apps/app/wallet apps/explorer/Explorer.tsx apps/app/globals.css apps/package.json | クライアントで完結する | ブラウザ試験 | DONE | b9b9ba8e4e8276acaaa146230516ed2fa529d408 |
+| AI-025 | AWS 配備構成 | Terraformとノード配備、HTTPS、監視 | 高 | AI-019 | worker | infrastructure | 課金なしで配備物を検査 | fmt、validate、模擬テスト | DONE | 3f803548d1b46c446dff0ea20aaff6e9eea96468 |
+| AI-026 | 品質検証 | 競合、異常系、負荷とファジング | 高 | AI-020 | worker | tests/quality internal/node | 再現可能な検証と性能値 | race、fuzz、計測 | DONE | 18662aee872cf5e55cc2fef62a5ce58a2887ebd5 |
+| AI-027 | E2E | 3ノードとブラウザ、送金を検証 | 高 | AI-023、AI-024の画面仕様確定 | transfers | tests/e2e | 送金が履歴と画面に反映 | Playwright・Compose | DONE | 1731c0778f84947c31ffb3a520f0924e8af330f2 |
+| AI-028 | 運用と引き継ぎ | 手順、検証結果と残課題 | 高 | AI-025〜027 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/DECISIONS.md docs/ai/PROGRESS.md | 差分と履歴を照合 | 全体検証 | IN_REVIEW | 未コミット |
 | AI-029 | 実環境稼働 | 東京の実機配備とHTTPS・P2P・稼働の確認 | 高 | AI-028、課金・公開の許可と環境指定 | Manager | infrastructure | 実機の確定、送金と監視を確認 | 外部からのTLSと3台のログ | BLOCKED | 未コミット |
 
 ## 状態と記録方法
