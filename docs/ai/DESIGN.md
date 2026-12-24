@@ -121,3 +121,7 @@ bbolt の同一書き込みトランザクションで確定ブロック、全�
 `YABUKI_DATA_DIR` に公開設定とノード別の保存領域を置き、`YABUKI_P2P_LISTEN` に待受先、`YABUKI_PEER_ADDRS` に登録順の3台の TCP アドレスをカンマ区切りで指定する。通信鍵は登録済み公開鍵に照合する。RPC は node1 に `YABUKI_RPC_LISTEN` を指定した場合だけ起動する。Compose のログは1ファイル10 MB、最大3ファイルに制限する。
 
 [クラウド配備手順](../../infrastructure/README.md) では Terraform が Lightsail、接続元制限と月次予算を定義する。管理端末から SSH で各ノード専用の2鍵と公開設定を配り、systemd で起動する。node1 の Caddy が HTTPS を終端し、POST /rpc のみを転送する。予算通知に自動停止の機能はない。
+
+### 画面スタイルの配置
+
+`apps/app/globals.css` は色変数、リセット、基本の文字組みとフォーカス表示を扱う。両画面で共有するボタンやパネルなどは `apps/app/ui.module.css` から必要なクラスを参照する。ナビゲーションと検索は `Explorer.module.css`、統計・一覧・詳細は `Results.module.css`、ウォレットは `wallet.module.css` にまとめ、各画面のメディアクエリも同じファイルに置く。

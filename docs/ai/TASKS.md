@@ -32,6 +32,7 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | AI-026 | 品質検証 | 競合、異常系、負荷とファジング | 高 | AI-020 | worker | tests/quality internal/node | 再現可能な検証と性能値 | race、fuzz、計測 | DONE | 18662aee872cf5e55cc2fef62a5ce58a2887ebd5 |
 | AI-027 | E2E | 3ノードとブラウザ、送金を検証 | 高 | AI-023、AI-024の画面仕様確定 | transfers | tests/e2e | 送金が履歴と画面に反映 | Playwright・Compose | DONE | 1731c0778f84947c31ffb3a520f0924e8af330f2 |
 | AI-028 | 運用と引き継ぎ | 手順、検証結果と残課題 | 高 | AI-025〜027 | Manager | README.md docs/ai/REQUIREMENTS.md docs/ai/DESIGN.md docs/ai/TASKS.md docs/ai/DECISIONS.md docs/ai/PROGRESS.md | 差分と履歴を照合 | 全体検証 | DONE | 39cf0c25bf2d7cbce67acca3ce7e132b79f3d738 |
+| AI-030 | CSS の適用範囲を整理 | 共通部品と各画面のスタイルを CSS Modules に分離 | 高 | AI-022、AI-024 | genesis、transfers | apps/app、apps/explorer、apps/wallet | 全体指定を基礎設定に限定し表示・操作を維持 | 型・Lint・ビルド・単体試験・画面比較 | DONE | 4d004c8fbbd0bbdee23105fb7d46d20ec4c1d58e |
 
 ## 対象範囲の変更
 
