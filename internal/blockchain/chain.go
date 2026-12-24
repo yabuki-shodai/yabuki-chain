@@ -95,19 +95,31 @@ func Build(g config.Genesis, parent block.Block, state account.State, timestamp 
 	return block.New(parent, timestamp, next.Root(), txs, private)
 }
 
-// ValidateProposal は承認が揃う前の提案も検証し、全取引を再実行した状態を返す。
-func ValidateProposal(g config.Genesis, parent block.Block, state account.State, b block.Block) (account.State, error) {
+func validateProposalHeader(g config.Genesis, parent, b block.Block) error {
 	if err := checkProposer(g, parent, b.Validator); err != nil {
-		return nil, err
+		return err
 	}
 	if err := b.Validate(parent); err != nil {
-		return nil, err
+		return err
 	}
 	for _, approval := range b.Approvals {
 		if !slices.Contains(g.Validators, approval.Validator) {
-			return nil, errors.New("未登録の承認者です")
+			return errors.New("未登録の承認者です")
 		}
 	}
+	return nil
+}
+
+// ValidateHeader は確定ブロックの親参照、提案者、取引ルートと全員の承認を検証する。
+// 親のアカウント状態の照合と取引の再実行は行わない。
+func ValidateHeader(g config.Genesis, parent, b block.Block) error {
+	if len(b.Approvals) != len(g.Validators) {
+		return errors.New("全バリデータの承認が必要です")
+	}
+	return validateProposalHeader(g, parent, b)
+}
+
+func validateTransition(g config.Genesis, parent block.Block, state account.State, b block.Block) (account.State, error) {
 	next, err := execute(g, parent, state, b.Transactions)
 	if err != nil {
 		return nil, err
@@ -118,10 +130,18 @@ func ValidateProposal(g config.Genesis, parent block.Block, state account.State,
 	return next, nil
 }
 
+// ValidateProposal は承認が揃う前の提案も検証し、全取引を再実行した状態を返す。
+func ValidateProposal(g config.Genesis, parent block.Block, state account.State, b block.Block) (account.State, error) {
+	if err := validateProposalHeader(g, parent, b); err != nil {
+		return nil, err
+	}
+	return validateTransition(g, parent, state, b)
+}
+
 // Apply は登録された全員の承認がある場合だけ確定後の状態を返す。
 func Apply(g config.Genesis, parent block.Block, state account.State, b block.Block) (account.State, error) {
-	if len(b.Approvals) != len(g.Validators) {
-		return nil, errors.New("全バリデータの承認が必要です")
+	if err := ValidateHeader(g, parent, b); err != nil {
+		return nil, err
 	}
-	return ValidateProposal(g, parent, state, b)
+	return validateTransition(g, parent, state, b)
 }
