@@ -6,13 +6,13 @@ Manager が状態の変化ごとに更新する。対象パスはリポジトリ
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AI-001 | 開発体制と管理文書の整備 | 既存資料を調査し、役割・手順・再開地点を記録する | 高 | なし | Manager（文書・検証・Git）、worker（独立調査） | docs/ai/{REQUIREMENTS,DESIGN,TASKS,DECISIONS,PROGRESS}.md | 調査結果を照合し、日本語の5文書をレビューしてローカルにコミットする | 文書数、リンク、台帳の列、差分、機密情報、履歴を確認 | DONE | d40aa1057cdc044963298abba3f3b30bb69b5195 |
 | AI-002 | Go基盤と暗号処理 | モジュール、鍵、アドレス、正規化ハッシュと署名 | 高 | AI-001 | worker | go.mod、.gitignore、internal/crypto | 安定したハッシュと鍵・署名検証 | 固定値、異常長、改変テスト | DONE | 8614b29cef0aa4dcac8b8f1b7e32b07310232241 |
-| AI-003 | Genesis 設定 | 設定の厳格な読込と公開サンプル | 高 | AI-002 | genesis | internal/config、configs/genesis.json | 必須項目、形式、順序、重複を検証 | 正常・不正 JSON、順序テスト | IN_PROGRESS | 未コミット |
-| AI-004 | 署名付き送金 | 作成・署名、静的検証 | 高 | AI-002 | transfers | internal/transaction | 送信元とチェーン、金額、署名を検証 | 改変、異なるチェーン、数値境界 | IN_PROGRESS | 未コミット |
-| AI-005 | アカウント状態 | 発行、状態ルート、残高と連番の更新 | 高 | AI-004 | transfers | internal/account | 手数料を含む状態遷移と失敗時の原子性 | 残高、連番、同一アドレス、順序テスト | TODO | 未コミット |
-| AI-006 | ブロック構造 | 取引ルート、ヘッダ、署名と検証 | 高 | AI-004 | worker | internal/block | 順序、親、署名の検証と改変検出 | 空・奇数件、改変、不正な親 | TODO | 未コミット |
-| AI-007 | Genesis とチェーン検証 | 初期状態生成、通常ブロック作成と再実行 | 高 | AI-003、AI-005、AI-006 | genesis | internal/blockchain | 設定と状態に基づき決定的に生成・検証 | 仕様書第2章の再現性、残高、状態改変 | TODO | 未コミット |
-| AI-008 | bbolt 永続化 | 初期化、原子的な追加と検索、再オープン | 高 | AI-007 | worker | internal/storage、go.mod、go.sum | 異なる起点を拒否し履歴と残高を復元 | DB 再起動、失敗時のロールバック | TODO | 未コミット |
-| AI-009 | 結合検証 | 独立 DB での送金と再起動の再現 | 高 | AI-008 | transfers | tests/integration | 独立した実行で同じ履歴と状態 | 複数ブロック・再送・再起動 | TODO | 未コミット |
+| AI-003 | Genesis 設定 | 設定の厳格な読込と公開サンプル | 高 | AI-002 | genesis | internal/config、configs/genesis.json | 必須項目、形式、順序、重複を検証 | 正常・不正 JSON、順序テスト | DONE | 36554755fb51ced0384ed72b42ead3074fb4f146 |
+| AI-004 | 署名付き送金 | 作成・署名、静的検証 | 高 | AI-002 | transfers | internal/transaction | 送信元とチェーン、金額、署名を検証 | 改変、異なるチェーン、数値境界 | DONE | 2e60f3d3d85b60b03a9ff832876e293e5708c111 |
+| AI-005 | アカウント状態 | 発行、状態ルート、残高と連番の更新 | 高 | AI-004 | transfers | internal/account | 手数料を含む状態遷移と失敗時の原子性 | 残高、連番、同一アドレス、順序テスト | DONE | d20e076d4f117a477b6a4164a6761357e7e68022 |
+| AI-006 | ブロック構造 | 取引ルート、ヘッダ、署名と検証 | 高 | AI-004 | worker | internal/block | 順序、親、署名の検証と改変検出 | 空・奇数件、改変、不正な親 | DONE | 1c043bd66761ee6ecabdba413098cf270701905d |
+| AI-007 | Genesis とチェーン検証 | 初期状態生成、通常ブロック作成と再実行 | 高 | AI-003、AI-005、AI-006 | genesis | internal/blockchain | 設定と状態に基づき決定的に生成・検証 | 仕様書第2章の再現性、残高、状態改変 | DONE | 4627fbe546a59fc1931960ee1d31682a87c81612 |
+| AI-008 | bbolt 永続化 | 初期化、原子的な追加と検索、再オープン | 高 | AI-007 | transfers | internal/storage、go.mod、go.sum | 異なる起点を拒否し履歴と残高を復元 | DB 再起動、失敗時のロールバック | IN_PROGRESS | 未コミット |
+| AI-009 | 結合検証 | 独立 DB での送金と再起動の再現 | 高 | AI-008 | genesis | tests/integration | 独立した実行で同じ履歴と状態 | 複数ブロック・再送・再起動 | TODO | 未コミット |
 | AI-010 | 利用手順と最終確認 | 仕様と実装の対応、検証手順を記録 | 中 | AI-009 | Manager | README.md、docs/ai/*.md | 全体の検証と記録が完了 | Go 全体検証、リンクと履歴の照合 | TODO | 未コミット |
 
 ## 状態と記録方法
