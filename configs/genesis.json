@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "chain_id": "yabuki-local-1",
+  "timestamp": 1767225600,
+  "admin_address": "ybk49bbac6bea3d38bf7e2d8bb6338869d62f070b91fa33871ff7b3c7397b63ba49",
+  "validators": [
+    "baa67d1df6e23800291c61ee88784fec53d97f2e1a90c2b1627c7dfc61ab09f8",
+    "c90aeb1002039c933577ecf9200ddc4a59ad94b3980fc1c30cdeb9326f3a3414",
+    "b14f0274a2f870989eef223d261c1a6f879b5722a2dd8d3f1ce2a8008263f18d"
+  ]
+}
