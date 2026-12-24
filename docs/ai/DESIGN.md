@@ -2,7 +2,7 @@
 
 ## 既存の技術方針
 
-[初期仕様書](../specification.md) 第1・10章では、Go のコマンドを cmd/yabuki に置き、内部処理を internal 配下に分ける予定。通信は go-libp2p、保存は bbolt、外部 API は net/http による JSON-RPC 2.0 を想定する。実装済みの依存関係や DB スキーマはない。
+[初期仕様書](../specification.md) 第1・10章では、Go のコマンドを cmd/yabuki に置き、内部処理を internal 配下に分ける予定。通信は go-libp2p、保存は bbolt、外部 API は net/http による JSON-RPC 2.0 を想定する。調査開始時に既存の DB スキーマはなかった。
 
 ## 要件からレビューまで
 
@@ -17,3 +17,21 @@
 Manager が git status と git diff で対象を確認する。秘密鍵、認証情報、.env、一時ファイル、他タスクの変更を除外し、実装と関連テストをパス指定でステージする。一括追加は禁止。git diff --cached を確認し、合格した論理変更ごとに Conventional Commits 形式で日本語の件名を付ける。main、master、develop に直接コミットしない。
 
 コミット結果を確認し、台帳にハッシュを記録する。進捗記録は区切りごとに docs コミットにまとめる。未完了タスクがあれば次に進む。全必須タスクの完了、適用対象の検証成功、重大な不具合がないこと、文書とコミットの整合を確認して報告する。未検証の項目は成功に含めない。
+
+## フェーズ1のデータ形式
+
+- 版は 1。チェーン ID は英小文字・数字で始まり、その後は英小文字・数字・ハイフンを許す。全長は1〜64文字。時刻は0以上の Unix 秒で、通常ブロックは親より後とする。
+- Ed25519 公開鍵、署名、SHA-256 ダイジェストは小文字の16進文字列で表す。アドレスは `ybk` に公開鍵の生32バイトを SHA-256 でハッシュした64文字を続ける。
+- 以下の H はドメイン名を先頭に、各引数を UTF-8 のバイト長（8バイト、ビッグエンディアン）と文字列本体の順で連結して SHA-256 をとる。整数は先頭ゼロのない10進表記（ゼロは `0`）。ハッシュを H に渡すときは16進文字列を使い、Ed25519 で署名する際は生の32バイトを使う。
+- 送金の署名対象は H(`tx-sign`, version, chain_id, from, to, public_key, amount, fee, nonce)。取引 ID は H(`tx`, 署名対象, signature)。Nonce は初期値0で次に受け付ける値を示し、成功のたびに1増やす。
+- 状態ルートは H(`state`, アドレス, 残高, Nonce, …)。アドレスの昇順で、残高がゼロになった既存口座も含む。未登録の宛先は入金時に作成する。
+- 取引ルートは空なら H(`empty`)、葉は H(`leaf`, 取引 ID)、内部節点は H(`node`, 左, 右)。奇数件の段は末尾を複製し、1件ならそのまま根とする。同一取引の再実行は Nonce で拒否する。
+- 高さ0の Genesis は親、提案者、署名、承認、取引を持たない。ハッシュは H(`genesis`, version, chain_id, timestamp, admin_address, validator1, validator2, validator3, transactions_root, state_root)。初期発行は状態ルートに含める。
+- 通常ブロックのハッシュは H(`block`, version, height, timestamp, previous_hash, transactions_root, state_root, validator)。提案者はこのハッシュに署名し、承認者は H(`approval`, ブロックハッシュ) に署名する。署名や承認が増えてもブロック ID は変わらない。
+
+## 処理の流れ
+
+1. config が設定を検証し、blockchain が初期状態と Genesis を導出する。秘密鍵を設定や DB に渡さない。
+2. transaction は送金を静的に検証する。account は送金と手数料を引き落とせること、Nonce の一致と更新可否を確認し、送金額と手数料を振り分ける。
+3. block はブロックの親参照、ハッシュ、取引ルート、署名を検証する。blockchain は設定と照合し、親の状態のコピーに全取引を適用して状態ルートを再計算する。
+4. storage では bbolt の書き込みトランザクション内で最新状態からの遷移を検証し、成功時だけ履歴と状態をまとめて保存する。
