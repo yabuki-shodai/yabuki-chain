@@ -1,0 +1,10 @@
+/bin/
+/data/
+*.db
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+*.test
+coverage.out
