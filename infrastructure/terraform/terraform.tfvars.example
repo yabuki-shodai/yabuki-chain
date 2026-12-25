@@ -1,0 +1,8 @@
+# 東京で利用できる ID、AZ、鍵名と管理端末の IPv6 に置き換える。
+zones           = ["ap-northeast-1a", "ap-northeast-1c", "ap-northeast-1d"]
+blueprint_id    = "ubuntu_24_04"
+bundle_id       = "REPLACE_WITH_IPV6_BUNDLE_ID"
+key_pair_name   = "REPLACE_WITH_LIGHTSAIL_KEY_NAME"
+admin_ipv6_cidr = "2001:db8::1/128"
+budget_email    = "operator@example.invalid"
+monthly_usd     = 15

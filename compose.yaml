@@ -1,0 +1,73 @@
+x-runtime: &runtime
+  image: "${COMPOSE_PROJECT_NAME:-yabuki-chain}:local"
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-node: &node
+  <<: *runtime
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
+services:
+  init:
+    <<: *runtime
+    build: .
+    command: ["init"]
+    network_mode: none
+    volumes:
+      - public:/data/public
+      - admin:/data/admin
+      - node1:/data/node1
+      - node2:/data/node2
+      - node3:/data/node3
+  node1:
+    <<: *node
+    command: ["node", "1"]
+    environment:
+      YABUKI_RPC_LISTEN: "0.0.0.0:8545"
+    ports:
+      - "127.0.0.1:${YABUKI_RPC_PORT:-8545}:8545"
+    networks: [default, rpc]
+    volumes:
+      - public:/data/public:ro
+      - node1:/data/node1
+  node2:
+    <<: *node
+    command: ["node", "2"]
+    volumes:
+      - public:/data/public:ro
+      - node2:/data/node2
+  node3:
+    <<: *node
+    command: ["node", "3"]
+    environment:
+      YABUKI_DEMO: "${YABUKI_DEMO:-0}"
+    volumes:
+      - public:/data/public:ro
+      - node3:/data/node3
+  client:
+    <<: *runtime
+    profiles: ["tools"]
+    volumes:
+      - admin:/data/admin:ro
+
+networks:
+  rpc:
+    driver: bridge
+  default:
+    internal: true
+
+volumes:
+  public:
+  admin:
+  node1:
+  node2:
+  node3:
